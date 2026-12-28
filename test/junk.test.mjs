@@ -313,6 +313,13 @@ describe('bury, undo, empty', () => {
     assert.deepEqual(picture(root), before);
     assert.deepEqual(fs.readdirSync(root), ['old-site'], 'no empty graveyard stays behind');
     assert.ok(fs.existsSync(path.join(project, 'index.js')));
+
+    const [again, ...others] = (await junk.junk()).items;
+    assert.deepEqual([again?.path, others.length], ['old-site/node_modules', 0], 'after undo it is in the list again');
+    assert.equal((await junk.bury(again.key, true)).result, 'buried', 'and it can be buried again');
+    fs.writeFileSync(path.join(project, 'index.js'), '2');
+    assert.equal((await junk.unbury((await junk.junk()).graves[0].key)).result, 'unburied');
+    assert.deepEqual((await junk.junk()).items, [], 'but not when somebody works on the project now');
   });
 
   test('links to important files survive: at the top, deep inside, and as a loop', async () => {

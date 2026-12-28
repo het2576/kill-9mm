@@ -1649,6 +1649,12 @@ export function createJunk({ activity = readActivity, home = os.homedir(), score
         await removeGrave(grave).catch(() => {});
         state.graves.delete(key);
         score.kills = Math.max(0, score.kills - 1);
+        // It goes back in the list if it still passes every check. If not, the next scan says why.
+        try {
+          const verdict = await judge(grave.target, await context(state.dev));
+          const back = verdict && makeKey('junk', grave.target, verdict.ino);
+          if (back) state.items.set(back, { key: back, full: grave.target, path: grave.path, size: verdict.size, days: verdict.days });
+        } catch { /* it is safe where it was, and that is what counts */ }
         return { result: 'unburied', score, message: `${grave.path} is back where it was.` };
       });
     },
