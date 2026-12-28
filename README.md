@@ -1,0 +1,100 @@
+# kill -9mm
+
+Forgotten dev servers and old project junk show up as zombies. Shoot them to get your RAM, ports and disk space back.
+
+<!-- demo.gif goes here -->
+
+```bash
+npx kill-9mm
+```
+
+It opens a page in your browser. The link is printed in the terminal too. You need Node 22.14 or newer.
+
+## How it decides
+
+**Servers.** The first match wins.
+
+| It looks like | When | Clicks to kill |
+|---|---|---|
+| A person: in use | Something is connected to its port right now | 2 |
+| Yellow zombie: not sure | It runs as a background service (launchd, systemd, a Windows service, pm2) | 2 |
+| Green zombie: forgotten | Whatever started it is gone, or it has run for more than 3 hours with nobody connected | 1 |
+| Yellow zombie: not sure | Anything else | 2 |
+
+A bigger zombie uses more RAM. "Nuke" only kills green ones, and it shows you their names first.
+
+If you started a server with an npm, pnpm, yarn or bun script, you can bring it back with one click.
+
+**Junk.** You choose a folder, and it looks for these inside your projects:
+
+| Folder | Only if |
+|---|---|
+| `node_modules` | There is a readable `package.json` and a lockfile, and it holds nothing but packages |
+| `.next`, `.nuxt`, `.svelte-kit`, `.parcel-cache`, `.angular` | The project's `package.json` uses that framework |
+| `target` | There is a `Cargo.toml`, a `Cargo.lock` and Cargo's own cache marker |
+| `.pytest_cache`, `.mypy_cache`, `.ruff_cache` | It has a cache marker |
+
+On top of that, no file in the project changed in the last 30 days, nothing running uses it, Git doesn't track it, and it is a real folder and not a link. If one of these is not certain, the folder stays, and "Left alone" tells you why.
+
+Shooting junk takes two clicks and only **buries** it: the folder moves to `.kill-9mm-graveyard` in the folder you scanned. Undo puts it back. The space comes back when you empty the graveyard, and that has no undo.
+
+**Caches.** npm and pip are cleaned with their own commands. Docker only gets `docker builder prune -f` and `docker image prune -f`, so containers, volumes and named images stay.
+
+## What it never touches
+
+- Databases, Docker, Ollama, editors, language servers, MCP servers, Claude and Codex
+- System processes, and anything that belongs to another user
+- Itself, and the terminal it runs in
+- Any folder that isn't in the junk table above, so never `dist`, `build`, `vendor` or a Python environment
+- System folders and your whole home folder: it refuses to scan them. Hidden folders are skipped
+- Docker on another computer
+
+It only looks at Node, Bun, Deno, Python, Ruby and PHP programs that listen on a port. If it can't tell what something is, it hides it.
+
+## Flags
+
+```bash
+npx kill-9mm --list          # print the servers, kill nothing
+npx kill-9mm --junk ~/code   # print old junk in that folder, delete nothing
+npx kill-9mm --demo          # play with fake servers and fake junk
+npx kill-9mm --no-open       # print the link, don't open the browser
+```
+
+## Is this safe?
+
+- It runs on your computer only. The page listens on `127.0.0.1`, on a random port, with a new secret link every time.
+- It makes no network calls. No analytics, no telemetry.
+- It has no dependencies. The whole tool is one file, `kill-9mm.mjs`, so you can read it before you run it.
+- Anything in use, or not clearly forgotten, needs a second click.
+- Right before a kill it checks again that it is still the same process. Right before burying, it checks every rule again.
+- It never follows links when it deletes. Other cleaners have wiped people's real files because `node_modules` [had a link inside](https://github.com/PowerShell/PowerShell/issues/26913). Before the first delete it makes a temp folder with a link to a test file, deletes the folder, and checks that the file is still there. If not, it refuses to delete anything.
+
+## Limits
+
+- "Nobody connected" means right now. An API that something calls once an hour can look forgotten.
+- On Windows, a server started with a relative path, like `node server.js`, shows its script name instead of its folder. It can't be brought back from the page.
+- "Bring it back" runs the same package script again. Variables you typed in front of the command are not kept, except the port.
+- Dev servers in Go, Rust, Java and so on are not shown.
+- After you empty the graveyard you need `npm install` again. If a package is gone from npm or from a private registry, that can't bring it back.
+- New projects made with Vite and TypeScript keep a `.tmp` folder in `node_modules`. It isn't a package, so those projects are left alone for now.
+- On Windows, other programs don't show which folder they work in. A project that is only open in an editor there is protected by the 30 day rule.
+- On Windows, Docker's space shows up only after its disk file is compacted.
+
+What has really been tested so far:
+
+| System | How |
+|---|---|
+| macOS 27 (Apple silicon) | The automated tests, plus real Vite and Next.js apps in a real browser: shoot, bring back, bury, undo, empty and install again. Cleaning npm, pip and Docker was only tested with fake commands |
+| Windows | Only the automated tests that use sample data. Not yet run on a real Windows computer |
+| Linux | Only the automated tests that use sample data. Not yet run on a real Linux computer |
+
+## Other good tools
+
+- [Mole](https://github.com/tw93/Mole) if you want to clean your whole Mac
+- [kill-port](https://github.com/tiaanduplessis/kill-port) if you already know the port
+- [fkill-cli](https://github.com/sindresorhus/fkill-cli) to search and kill any process
+- [zombie-port-killer](https://zkill.dev) lists ports with project names in the terminal
+
+## License
+
+MIT

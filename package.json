@@ -1,0 +1,35 @@
+{
+  "name": "kill-9mm",
+  "version": "0.1.0",
+  "description": "Find forgotten dev servers and old project junk, and shoot them to get your RAM, ports and disk space back.",
+  "type": "module",
+  "bin": {
+    "kill-9mm": "kill-9mm.mjs"
+  },
+  "files": [
+    "kill-9mm.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.14"
+  },
+  "keywords": [
+    "port",
+    "kill",
+    "dev-server",
+    "localhost",
+    "node_modules",
+    "disk-space",
+    "cleanup",
+    "zombie"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/het2576/kill-9mm.git"
+  }
+}
