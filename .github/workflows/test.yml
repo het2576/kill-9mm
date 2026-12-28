@@ -20,6 +20,13 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
         node: [22, 24]
+        # One Mac job runs on Intel, so both kinds of Mac are tested. Apple chip machines are often all in use.
+        exclude:
+          - os: macos-latest
+            node: 22
+        include:
+          - os: macos-26-intel
+            node: 22
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
