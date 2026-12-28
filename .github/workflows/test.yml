@@ -18,15 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # The Mac jobs run on Intel. GitHub's free Apple chip machines are often all in use, and then the job never starts.
+        os: [windows-latest, macos-26-intel, ubuntu-latest]
         node: [22, 24]
-        # One Mac job runs on Intel, so both kinds of Mac are tested. Apple chip machines are often all in use.
-        exclude:
-          - os: macos-latest
-            node: 22
-        include:
-          - os: macos-26-intel
-            node: 22
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
