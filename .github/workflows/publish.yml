@@ -1,5 +1,6 @@
 # Publishes to npm when a tag like v0.1.1 is pushed. npm trusts this file, so there is no token anywhere.
-# Set it up on npmjs.com first: package settings, Trusted Publisher, GitHub Actions, publish.yml.
+# Set it up on npmjs.com first: package settings, Trusted Publisher, GitHub Actions, publish.yml, and allow "npm publish".
+# The first release has to follow within 2 days, or npm forgets the setup.
 name: publish
 
 on:

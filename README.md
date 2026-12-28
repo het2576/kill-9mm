@@ -1,14 +1,18 @@
 # kill -9mm
 
+[![tests](https://github.com/het2576/kill-9mm/actions/workflows/test.yml/badge.svg)](https://github.com/het2576/kill-9mm/actions/workflows/test.yml)
+
 Forgotten dev servers and old project junk show up as zombies. Shoot them to get your RAM, ports and disk space back.
 
-<!-- demo.gif goes here -->
+![Pixel zombies on a street, each with a project name and its RAM, and a pistol pointing at them](https://raw.githubusercontent.com/het2576/kill-9mm/main/docs/demo.png)
 
 ```bash
 npx kill-9mm
 ```
 
-It opens a page in your browser. The link is printed in the terminal too. You need Node 22.14 or newer.
+It opens a page in your browser. The link is printed in the terminal too. Works on Windows, macOS and Linux with Node 22.14 or newer.
+
+Want to look first? `npx kill-9mm --demo` has fake servers and fake junk, so nothing real can be shot.
 
 ## How it decides
 
@@ -79,14 +83,13 @@ npx kill-9mm --no-open       # print the link, don't open the browser
 - New projects made with Vite and TypeScript keep a `.tmp` folder in `node_modules`. It isn't a package, so those projects are left alone for now.
 - On Windows, other programs don't show which folder they work in. A project that is only open in an editor there is protected by the 30 day rule.
 - On Windows, Docker's space shows up only after its disk file is compacted.
+- Cleaning Docker has only been tested with simulated commands so far.
 
-What has really been tested so far:
+## Tested on
 
-| System | How |
-|---|---|
-| macOS 27 (Apple silicon) | The automated tests, plus real Vite and Next.js apps in a real browser: shoot, bring back, bury, undo, empty and install again. Cleaning npm, pip and Docker was only tested with fake commands |
-| Windows | Only the automated tests that use sample data. Not yet run on a real Windows computer |
-| Linux | Only the automated tests that use sample data. Not yet run on a real Linux computer |
+Every change is tested on real Windows, macOS and Linux machines, with Node 22 and 24. The tests start real servers, find them, shoot them and bring them back. They also bury, restore and delete real folders, and try to trick the tool into deleting files it shouldn't.
+
+On macOS it was also played through in a browser with real Vite and Next.js apps, and with the real npm and pip clean commands.
 
 ## Other good tools
 
