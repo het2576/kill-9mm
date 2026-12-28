@@ -23,7 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 const MB = 1024 * 1024;

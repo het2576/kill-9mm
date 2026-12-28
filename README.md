@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/het2576/kill-9mm/actions/workflows/test.yml/badge.svg)](https://github.com/het2576/kill-9mm/actions/workflows/test.yml)
 
-Forgotten dev servers and old project junk show up as zombies. Shoot them to get your RAM, ports and disk space back.
+Find forgotten dev servers and old project junk, and shoot them like zombies to get your RAM, ports and disk space back.
 
 ![Pixel zombies on a street, each with a project name and its RAM, and a pistol pointing at them](https://raw.githubusercontent.com/het2576/kill-9mm/main/docs/demo.png)
 
@@ -10,11 +10,42 @@ Forgotten dev servers and old project junk show up as zombies. Shoot them to get
 npx kill-9mm
 ```
 
-It opens a page in your browser. The link is printed in the terminal too. Works on Windows, macOS and Linux with Node 22.14 or newer.
+Works on Windows, macOS and Linux with Node 22.14 or newer.
+
+## What is it?
+
+A small tool for your own computer, with a game as its screen.
+
+You start a dev server, close the terminal, and sometimes the server keeps running. After a few weeks there are several of them, holding RAM and ports. The same happens on your disk: every old project still has its own `node_modules`.
+
+kill -9mm finds these and shows each one as a zombie with the project's name on it. You shoot the ones you don't need.
+
+## What does it do?
+
+- **Servers:** shows the dev servers running right now, with their port and RAM. Shooting one stops it and frees both.
+- **Junk:** finds `node_modules` and build caches in projects you haven't touched for 30 days. Shooting one buries it. You can undo that until you empty the graveyard, which is when the space comes back.
+- **Caches:** shows how much space the npm, pip and Docker caches take, and cleans them if you want.
+
+## How do I use it?
+
+1. Run `npx kill-9mm`. A page opens in your browser. The link is printed in the terminal too.
+2. Click a green zombie to shoot it. Anything that may still be in use takes two clicks.
+3. Shot the wrong one? If you started it with an npm, pnpm, yarn or bun script, one click brings it back.
+4. Open "Junk" and choose the folder where you keep your projects, or open "Caches".
+5. Press Ctrl+C in the terminal when you're done.
 
 Want to look first? `npx kill-9mm --demo` has fake servers and fake junk, so nothing real can be shot.
 
-## How it decides
+Use it often? Run `npm install -g kill-9mm` once, then just `kill-9mm`.
+
+## How does it work?
+
+1. It asks your system which programs are listening on a port, with `ps` and `lsof` on macOS and Linux (or `ss`), and PowerShell on Windows.
+2. It keeps only dev servers, and works out which project each one belongs to. Databases, editors and system programs are hidden.
+3. It checks who started each server, how long it has run and whether anything is connected to it. That decides if it is forgotten, in use or not sure.
+4. When you shoot one, it checks again that it is still the same process. On macOS and Linux it asks the server to stop, and forces it if it's still there after 2 seconds. On Windows it forces it right away.
+
+These are the exact rules:
 
 **Servers.** The first match wins.
 
@@ -26,8 +57,6 @@ Want to look first? `npx kill-9mm --demo` has fake servers and fake junk, so not
 | Yellow zombie: not sure | Anything else | 2 |
 
 A bigger zombie uses more RAM. "Nuke" only kills green ones, and it shows you their names first.
-
-If you started a server with an npm, pnpm, yarn or bun script, you can bring it back with one click.
 
 **Junk.** You choose a folder, and it looks for these inside your projects:
 
