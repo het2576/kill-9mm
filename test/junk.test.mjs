@@ -365,8 +365,9 @@ describe('bury, undo, empty', () => {
   });
 
   test('a program that starts after the scan is refused', async () => {
-    const made = await buried({ 'server.mjs': 'setTimeout(() => process.exit(), 120000); console.log("up");' });
-    const child = spawn(process.execPath, ['server.mjs'], { cwd: made.project, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+    // Windows does not tell where "node x.mjs" was started, so a name that another test uses would count as running here.
+    const made = await buried({ 'late-server.mjs': 'setTimeout(() => process.exit(), 120000); console.log("up");' });
+    const child = spawn(process.execPath, ['late-server.mjs'], { cwd: made.project, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
     cleanUp.push(() => stop(child.pid));
     await new Promise((done) => child.stdout.once('data', done));
     const answer = await made.junk.bury(made.key, true);

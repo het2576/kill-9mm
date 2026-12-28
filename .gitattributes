@@ -1,0 +1,2 @@
+# The same line endings on every system, also when Windows checks the files out.
+* text=auto eol=lf
