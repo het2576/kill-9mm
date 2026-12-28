@@ -2972,7 +2972,12 @@ function game() {
     }
     if (scene === 'junk') {
       if (!junk.folder || junk.scanning || $('setup').hidden === false) return { front: [], back: [] };
-      const nameOf = (path) => path.split('/').at(-2) || path;
+      // "frontend" alone says nothing, so those also get the name of the folder around them.
+      const nameOf = (path) => {
+        const parts = path.split('/');
+        const [name, around] = [parts.at(-2) || path, parts.at(-3)];
+        return around && /^(frontend|backend|client|server|web|www|app|api|ui|site|dashboard)$/i.test(name) ? around + '/' + name : name;
+      };
       return {
         front: junk.items.slice(0, 8).map((j) => ({
           key: j.key, kind: 'junk', bytes: j.size, name: nameOf(j.path), note: size(j.size), full: j.path + ', ' + size(j.size),
