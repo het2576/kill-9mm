@@ -4,7 +4,7 @@
 
 Find forgotten dev servers and old project junk, and shoot them like zombies to get your RAM, ports and disk space back.
 
-![Pixel zombies on a street, each with a project name and its RAM, and a pistol pointing at them](https://raw.githubusercontent.com/het2576/kill-9mm/main/docs/demo.png)
+![Three pixel zombies with project names get shot one by one, then a bomb clears the last two and the RAM is back](https://raw.githubusercontent.com/het2576/kill-9mm/main/docs/demo.gif)
 
 ```bash
 npx kill-9mm
